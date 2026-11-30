@@ -1,33 +1,47 @@
-#	Filter Name (ROCK)	Category	Slicer Type	Default Selection	ROCK Column (Rock table)	Field Type	Status	EDW Table (edl.edw_dbo)	EDW Column	Lookup Table Needed?	Join Key in My Model	Relationship / Join Path	Logic / Formula	Values Validated vs ROCK? (Y/N)	Added to Model? (Y/N)	Slicer Built? (Y/N)	Notes / Open Questions	Last Updated
-1	Claim Folder Open Date	Date	Relative date	This Year	Claim_Folder_Open_Date	Source column	Not found										Likely a date column in dim_claim_folder_base under a different name - run column list query.	11/30/2026
-2	Claim Folder Closed Date	Date	Relative date		Claim_Folder_Closed_Date	Source column	Not found										Likely in dim_claim_folder_base under a different name.	11/30/2026
-3	Accident Date	Date	Relative date		Accident_Date	Source column	Not found										Check dim_claim_folder_base for loss/accident date columns.	11/30/2026
-4	Claim Examiner Department	Claim	Dropdown	All	Claim_Examiner_Department	Source column	Not found	dim_claim_examiner_sd (candidate)									Check columns of dim_claim_examiner_sd; _sd = history table, filter to current rows.	11/30/2026
-5	Product Vertical	Product	Dropdown	All	Product Vertical (built in Power Query)	Power Query derived	Calculated - need logic	dim_product_line	Product_Line_Name, Product_Line2_Name	Division View mapping	Financial_Product_Line_Id (payment & reserve facts)		Merge lowercased Product_Line1_Name / Product_Line2_Name to 'Division View' mapping. If no match and Product_Line1_Name contains 'Reinsurance' -> 'Reinsurance'. Remaining nulls -> 'Unmapped'.				Need the source of the 'Division View' query (Excel/SharePoint mapping?).	11/30/2026
-6	Source System	Claim	Dropdown	All	Source_System	Source column	Multiple candidates	dim_external_source (candidate)									Name search only matched a billing column (wrong). Compare values with ROCK.	11/30/2026
-7	Gross Total Incurred	Financial	Range (between)		Total_Incurred	Measure	Calculated - need logic	fact_claim_feature_payment_log + fact_claim_feature_reserve_log					Build as a measure (paid + reserves).				Confirm which: Total_Incurred vs Net_Total_Incurred vs Source_TotalIncurred.	11/30/2026
-8	Claim Number	Claim	Search list	Select all	Claim_Number	Source column	Likely - verify	dim_claim_folder_base	Claim_Folder_Number_Text	No	Claim_Folder_Number_Text (already in model)						Compare a few values with ROCK. Rock also has Legacy_Claim_Number.	11/30/2026
-9	Claim Type	Claim	Dropdown	All	Claim_Type	Source column	Confirmed	dim_claim_type	Claim_Type_Name	Yes - dim_claim_type	dim_claim_folder_base.Claim_Type_Id	dim_claim_type[Claim_Type_Id] 1 -> * dim_claim_folder_base[Claim_Type_Id]						11/30/2026
-10	Claim Status	Claim	Dropdown	All	Claim_Status	Source column	Not found	dim_claim_folder_status_hist (candidate)									Rock also has Claim_Status_Conformed and Claim_Folder_Calculated_Status - confirm which one the slicer uses.	11/30/2026
-11	Claim Feature Status	Claim	Dropdown	All	Claim_Feature_Status	Source column	Confirmed	dim_claim_feature_status	Claim_Feature_Status_Name	Yes - dim_claim_feature_status	Claim_Feature_Status_Id on dim_claim_feature_base (verify)	dim_claim_feature_status 1 -> * dim_claim_feature_base					Confirm the Status Id column exists on dim_claim_feature_base.	11/30/2026
-12	Master Companion Flag	Claim	Dropdown	All	Master_Companion_Flag	Source column	Not found											11/30/2026
-13	Policy Rewrite?	Policy	Dropdown	All	(calculated in ROCK)	Calculated (DAX)	Calculated - need logic										Find formula in ROCK TMDL view (Ctrl+F 'Rewrite').	11/30/2026
-14	Active Claims	Claim	Dropdown	All	Active Claim Flag (calculated)	Calculated (DAX)	Calculated - need logic										Find formula in ROCK TMDL view (Ctrl+F 'Active Claim').	11/30/2026
-15	Legal Entity	Policy	Dropdown	All	Legal_Entity	Source column	Confirmed	dim_internal_legal_entity	Internal_Legal_Entity_Name	Yes - dim_internal_legal_entity	Internal_Legal_Entity_Id (payment & reserve facts)	dim_internal_legal_entity 1 -> * both fact tables						11/30/2026
-16	Conformed Cat Event Name	Catastrophe	Dropdown	All	Conformed_Cat_Event_Name	Source column	Not found											11/30/2026
-17	Claim Examiner Is Active?	Claim	Dropdown	All	Claim_Examiner_Is_Active	Source column	Not found	dim_claim_examiner_sd (candidate)										11/30/2026
-18	Claim Accident State	Claim	Dropdown	All	Claim_Accident_State	Source column	Not found										Likely a state Id on dim_claim_folder_base + state lookup.	11/30/2026
-19	Loss Type	Loss	Dropdown	All	Loss_Type	Source column	Not found											11/30/2026
-20	Loss Description	Loss	Dropdown	All	Loss_Description	Source column	Not found										May be free text on the claim folder.	11/30/2026
-21	Cause Of Loss Description	Loss	Dropdown	All	Cause_Of_Loss_Description	Source column	Confirmed	dim_claim_cause_of_loss	Claim_Cause_Of_Loss_Description_Text	Yes - dim_claim_cause_of_loss	dim_claim_folder_base.Claim_Cause_Of_Loss_Id (already imported)	dim_claim_cause_of_loss 1 -> * dim_claim_folder_base					Import lookup table in Dual storage mode.	11/30/2026
-22	Exposure Code	Claim	Dropdown	All	Exposure_Code	Source column	Likely - verify	Exposure type lookup (name TBD)		Yes	dim_claim_feature_base.Claim_Exposure_Type_Id (already in model)						Rock also has Derived_Exposure_Code and Exposure_Type - confirm which the slicer uses.	11/30/2026
-23	Coverage Description Text	Coverage	Dropdown	All	Coverage_Description_Text	Source column	Likely - verify	dim_coverage_component_base	Legacy_Coverage_Description_Text	Yes	Coverage component Id on feature (verify)						Rock also has Coverage_Markel_Description_Text - compare values.	11/30/2026
-24	Risk State	Policy	Dropdown	All	Risk_State	Source column	Multiple candidates	dim_commercial_agreement_base OR dim_lob_ins_obj_component_base	Predominant_Legacy_Risk_State_Code OR Legacy_Financial_Risk_State_Code								Policy-level vs LOB/insured-object level - compare values with ROCK.	11/30/2026
-25	Coverage Code	Coverage	Dropdown	All	Coverage_Code	Source column	Likely - verify	dim_coverage_component_base OR dim_coverage_markel_subdivision	Legacy_Coverage_Code OR Coverage_Code	Yes							Rock has both Legacy_Coverage_Code and Coverage_Code - confirm which the slicer uses.	11/30/2026
-26	Class Code	Coverage	Dropdown	All	Legacy_Class_Code (or Conformed_Class_Code)	Source column	Multiple candidates	dim_coverage_component_base OR dim_commercial_agreement_base	Legacy_Class_Code OR Predominant_Legacy_Class_Code								Confirm which Rock column the slicer uses, then compare values.	11/30/2026
-27	Class Description	Coverage	Dropdown	All	Legacy_Class_Description (or Conformed_Class_Code_Description)	Source column	Multiple candidates	dim_coverage_component_base OR dim_commercial_agreement_base	Legacy_Class_Description_Text OR Predominant_Legacy_Class_Description_Text									11/30/2026
-28	Litigation Date Ind	Claim	Dropdown	All	(calculated - likely from Litigation_Start_Date)	Calculated (DAX)	Calculated - need logic	dim_claim_folder_litigation (candidate)									Find formula in ROCK TMDL view (Ctrl+F 'Litigation').	11/30/2026
-29	Include Void Claims?	Claim	Dropdown	No	(calculated in ROCK)	Calculated (DAX)	Calculated - need logic										Default selection is 'No'. Find formula in ROCK TMDL (Ctrl+F 'Void'); may be a helper table.	11/30/2026
-30	Primary Contributing Factor	Claim	Dropdown	All	PrimaryContributingFactor	Source column	Not found											11/30/2026
-31	Secondary Contributing Factor	Claim	Dropdown	All	SecondaryContributingFactor	Source column	Not found											11/30/2026
-32	TBD - 32nd filter		Unknown			Unknown	To identify										Only 31 slicers visible. Check slicers that appear after clicking 'Custom Date'.
+I'm rebuilding filters from the ROCK claims dashboard in my own Power BI model, and I need to trace each ROCK column back to its source in edl.edw_dbo. Please only read data and metadata; don't create or change anything.
+
+CONTEXT
+- ROCK reads one flat table: sandbox_rock_prod.rock.rock (one row per claim feature, key = Claim_Feature_Key). It is built upstream from edl.edw_dbo tables.
+- My model uses these edl.edw_dbo tables: dim_claim_folder_base, dim_claim_feature_base, dim_commercial_agreement_base, fact_claim_feature_payment_log, fact_claim_feature_reserve_log, dim_date.
+- Existing relationships: dim_claim_folder_base -> dim_claim_feature_base (Claim_Folder_Id / Claim_Folder_Claim_Id), dim_claim_feature_base -> both fact tables (Claim_Feature_Claim_Id).
+- I use the "base" tables (current rows) rather than the _sd / _hist history tables, where possible.
+
+PART 1 - For EACH Rock column below, tell me:
+1. Source table in edl.edw_dbo
+2. Source column
+3. Lookup table needed, if the source holds an Id/code rather than the readable value
+4. Join path from that table to dim_claim_folder_base or dim_claim_feature_base (list every table and key in the chain)
+5. Grain (claim folder, claim feature, policy, coverage, examiner...)
+6. Any transformation applied in the Rock build (CASE logic, renames, concatenation, filters like current row)
+7. Confidence (confirmed / likely / guess)
+
+Columns I can't find yet:
+Claim_Folder_Open_Date, Claim_Folder_Closed_Date, Accident_Date, Claim_Accident_State, Claim_Status, Claim_Folder_Calculated_Status, Claim_Examiner_Department, Claim_Examiner_Is_Active, Master_Companion_Flag, Conformed_Cat_Event_Name, Loss_Type, Loss_Description, PrimaryContributingFactor, SecondaryContributingFactor, Litigation_Start_Date
+
+Columns with a likely match - please confirm or correct:
+- Claim_Number -> dim_claim_folder_base.Claim_Folder_Number_Text?
+- Source_System -> dim_external_source?
+- Exposure_Code -> lookup on dim_claim_feature_base.Claim_Exposure_Type_Id? (Rock also has Derived_Exposure_Code and Exposure_Type - how do they differ?)
+- Coverage_Code -> dim_coverage_component_base.Legacy_Coverage_Code or dim_coverage_markel_subdivision.Coverage_Code?
+- Coverage_Description_Text -> dim_coverage_component_base.Legacy_Coverage_Description_Text?
+- Risk_State -> dim_commercial_agreement_base.Predominant_Legacy_Risk_State_Code or dim_lob_ins_obj_component_base.Legacy_Financial_Risk_State_Code?
+- Legacy_Class_Code / Legacy_Class_Description -> dim_coverage_component_base or dim_commercial_agreement_base?
+
+Columns I believe are confirmed - just give me the join path:
+- Claim_Type -> dim_claim_type.Claim_Type_Name via dim_claim_folder_base.Claim_Type_Id
+- Claim_Feature_Status -> dim_claim_feature_status.Claim_Feature_Status_Name (which column on dim_claim_feature_base joins to it?)
+- Legal_Entity -> dim_internal_legal_entity.Internal_Legal_Entity_Name via Internal_Legal_Entity_Id
+- Cause_Of_Loss_Description -> dim_claim_cause_of_loss.Claim_Cause_Of_Loss_Description_Text via dim_claim_folder_base.Claim_Cause_Of_Loss_Id
+- Product_Line1_Name / Product_Line2_Name -> dim_product_line (which Id joins it to a claim feature?)
+
+PART 2 - Business logic questions:
+1. How is Claim_Folder_Calculated_Status derived (which tables, and what are the OPEN / RE-OPENED / CLOSED rules)?
+2. What defines a "void" claim? (The ROCK dashboard has an "Include Void Claims?" filter that defaults to No.)
+3. How are Total_Incurred, Net_Total_Incurred and Source_TotalIncurred calculated, and from which fact tables? Which one is "Gross Total Incurred"?
+4. Where does the "Division View" mapping (Product Line 1/2 -> Division and Product Vertical) come from? Is there a table in Databricks for it?
+5. If you can see how sandbox_rock_prod.rock.rock is built (notebook, job or view SQL), please share that SQL or its location.
+
+OUTPUT FORMAT
+- Part 1 as one table with these columns: Rock Column | Source Table | Source Column | Lookup Table | Join Path | Grain | Transformation | Confidence
+- Part 2 as numbered answers
+- Then one example read-only SELECT that joins dim_claim_feature_base to the source tables for 5 sample claims, returning Claim_Number plus all the columns above, so I can compare the values with ROCK.
