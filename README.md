@@ -1,32 +1,63 @@
-ID	Filter Name (ROCK)	Category	ROCK Column (Rock table)	Field Type	Status	EDW Table (edl.edw_dbo)	EDW Column	Lookup Table Needed?	Join Key in My Model	Relationship / Join Path	Logic / Formula	Values Validated vs ROCK? (Y/N)	Added to Model? (Y/N)	Slicer Built? (Y/N)	Notes / Open Questions	Last Updated
-1	Claim Folder Open Date	Date	Claim_Folder_Open_Date	Source column	Not found	dim_claim_folder_base	Source_Create_Date or Reported_Date (candidates)	No	Claim_Folder_Id	Direct column on folder base					No open-date column exists. Compare both candidates with ROCK; ask Lam.	11/30/2026
-2	Claim Folder Closed Date	Date	Claim_Folder_Closed_Date	Source column	Not found										Not on folder base. Likely derived from a claim folder status history table - ask Lam.	11/30/2026
-3	Accident Date	Date	Accident_Date	Source column	Confirmed	dim_claim_folder_base	Date_Of_Loss	No	Claim_Folder_Id	Direct column on folder base						11/30/2026
-4	Claim Examiner Department	Claim	Claim_Examiner_Department	Source column	Not found	dim_claim_examiner		Yes - via dim_claim_folder_primary_examiner_history	Claim_Folder_Id	fld.Claim_Folder_Id = peh.Claim_Folder_Claim_Id (peh.Current_Row_Indicator = 'Y') -> peh.Primary_Claim_Examiner_Id = ex.Claim_Examiner_Id					dim_claim_examiner has no department column. Likely Workday/HR source - ask Lam.	11/30/2026
-5	Product Vertical	Product	Product Vertical (built in Power Query)	Power Query derived	Calculated - need logic	dim_coverage_component_base -> dim_product_line	Product_Line_Name, Product_Line2_Name	Yes - Division View mapping	dim_claim_feature_base.COVC_Agreement_Version_Id	feat.COVC_Agreement_Version_Id = cov.COVC_Agreement_Version_Id (cov.Current_Row_Indicator = 'Y') -> cov.Product_Line_Id = pl.Product_Line_Id	Map lowercased PL1/PL2 names to Division View; no match + PL1 contains 'Reinsurance' -> 'Reinsurance'; nulls -> 'Unmapped'				Still need the Division View mapping source - ask Lam.	11/30/2026
-6	Source System	Claim	Source_System	Source column	Confirmed	dim_external_source	External_Source_Name	Yes - dim_external_source	dim_claim_feature_base.External_Source_Code_Id	feat.External_Source_Code_Id = src.External_Source_Code_Id						11/30/2026
-7	Gross Total Incurred	Financial	Total_Incurred	Measure	Likely - verify	fact_claim_feature_payment_log + fact_claim_feature_reserve_log	Paid + case reserve amounts	No	Claim_Feature_Claim_Id (existing)	Existing fact relationships	Gross paid + gross case reserves; exclude ceded (Direct_Assumed_Ceded_Code <> 'C')				Build as a DAX measure. Not Net_Total_Incurred or Source_TotalIncurred.	11/30/2026
-8	Claim Number	Claim	Claim_Number	Source column	Confirmed	dim_claim_folder_base	Claim_Folder_Number_Text	No	Claim_Folder_Number_Text (already in model)	Direct column on folder base	TRIM; exclude blanks					11/30/2026
-9	Claim Type	Claim	Claim_Type	Source column	Confirmed	dim_claim_type	Claim_Type_Name	Yes - dim_claim_type	dim_claim_folder_base.Claim_Type_Id	fld.Claim_Type_Id = ct.Claim_Type_Id						11/30/2026
-10	Claim Status	Claim	Claim_Status	Source column	Not found	dim_claim_folder_status	Claim_Folder_Status_Name	Yes - dim_claim_folder_status							Lookup exists, but folder base has no status Id to join on. Likely via a status history table - ask Lam.	11/30/2026
-11	Claim Feature Status	Claim	Claim_Feature_Status	Source column	Not found	dim_claim_feature_status	Claim_Feature_Status_Name	Yes - dim_claim_feature_status							Lookup exists, but feature base has no status Id. dim_claim_feature_status_history has no status Id either (only substatus/outcome) - ask Lam.	11/30/2026
-12	Master Companion Flag	Claim	Master_Companion_Flag	Source column	Not found										Not in EDW tables searched - ask Lam.	11/30/2026
-13	Policy Rewrite?	Policy	Policy Rewrite (D01 Suffix) - calculated	Calculated (DAX)	Confirmed	dim_claim_folder_base	Claim_Folder_Number_Text	No	Claim_Folder_Number_Text		IF( RIGHT(Claim_Number, 3) = "D01", "Yes", "No" )				Depends on #8.	11/30/2026
-14	Active Claims	Claim	Active_Claim_Flag - calculated	Calculated (DAX)	Calculated - need logic						IF( Claim_Folder_Calculated_Status IN {"OPEN", "RE-OPENED"}, "Yes", "No" )				Blocked until closed/reopen dates or status (#2, #10) are found.	11/30/2026
-15	Legal Entity	Policy	Legal_Entity	Source column	Confirmed	dim_internal_legal_entity	Internal_Legal_Entity_Name	Yes - dim_internal_legal_entity	Internal_Legal_Entity_Id on payment & reserve fact tables	ent 1 -> * both fact tables					Not on folder base - join through the facts.	11/30/2026
-16	Conformed Cat Event Name	Catastrophe	Conformed_Cat_Event_Name	Source column	Confirmed	dim_event	Event_Name	Yes - via dim_claim_folder_event	Claim_Folder_Id	fld.Claim_Folder_Id = cfe.Claim_Folder_Claim_Id (cfe.Current_Row_Indicator = 'Y') -> cfe.Event_Id = evt.Event_Id	COALESCE(Event_Name, 'Non-Cat')					11/30/2026
-17	Claim Examiner Is Active?	Claim	Claim_Examiner_Is_Active (+ ROCK DAX)	Calculated (DAX)	Not found	dim_claim_examiner		Yes - via dim_claim_folder_primary_examiner_history	Claim_Folder_Id	Same path as #4	ROCK DAX: A or Y -> "Active", I -> "Inactive", else blank				dim_claim_examiner has no active column. Likely Workday/HR source - ask Lam.	11/30/2026
-18	Claim Accident State	Claim	Claim_Accident_State	Source column	Confirmed	dim_claim_folder_base	Loss_Location_Legacy_State_Code	No	Claim_Folder_Id	Direct column on folder base						11/30/2026
-19	Loss Type	Loss	Loss_Type	Source column	Not found										Not in EDW tables searched - ask Lam.	11/30/2026
-20	Loss Description	Loss	Loss_Description	Source column	Confirmed	dim_claim_folder_base	Claim_Folder_Description_Text	No	Claim_Folder_Id	Direct column on folder base	Strip CR/LF characters					11/30/2026
-21	Cause Of Loss Description	Loss	Cause_Of_Loss_Description	Source column	Confirmed	dim_claim_cause_of_loss	Claim_Cause_Of_Loss_Description_Text	Yes - dim_claim_cause_of_loss	dim_claim_folder_base.Claim_Cause_Of_Loss_Id (already imported)	fld.Claim_Cause_Of_Loss_Id = col.Claim_Cause_Of_Loss_Id					Import lookup in Dual storage mode.	11/30/2026
-22	Exposure Code	Claim	Exposure_Code	Source column	Confirmed	dim_claim_exposure_type	Claim_Exposure_Type_Name	Yes - dim_claim_exposure_type	dim_claim_feature_base.Claim_Exposure_Type_Id (already in model)	feat.Claim_Exposure_Type_Id = exp.Claim_Exposure_Type_Id						11/30/2026
-23	Coverage Description Text	Coverage	Coverage_Description_Text	Source column	Confirmed	dim_coverage_component_base	Legacy_Coverage_Description_Text	No	dim_claim_feature_base.COVC_Agreement_Version_Id	feat.COVC_Agreement_Version_Id = cov.COVC_Agreement_Version_Id (cov.Current_Row_Indicator = 'Y')						11/30/2026
-24	Risk State	Policy	Risk_State	Source column	Likely - verify	dim_commercial_agreement_base	Predominant_Legacy_Risk_State_Code	No	dim_claim_feature_base.CAC_Agreement_Version_Id	feat.CAC_Agreement_Version_Id = ca.CAC_Agreement_Version_Id (ca.Current_Row_Indicator = 'Y')					Compare values with ROCK.	11/30/2026
-25	Coverage Code	Coverage	Coverage_Code	Source column	Confirmed	dim_coverage_component_base	Legacy_Coverage_Code	No	dim_claim_feature_base.COVC_Agreement_Version_Id	Same path as #23						11/30/2026
-26	Class Code	Coverage	Legacy_Class_Code	Source column	Confirmed	dim_coverage_component_base	Legacy_Class_Code	No	dim_claim_feature_base.COVC_Agreement_Version_Id	Same path as #23						11/30/2026
-27	Class Description	Coverage	Legacy_Class_Description	Source column	Confirmed	dim_coverage_component_base	Legacy_Class_Description_Text	No	dim_claim_feature_base.COVC_Agreement_Version_Id	Same path as #23						11/30/2026
-28	Litigation Date Ind	Claim	Calculated - from Litigation_Start_Date	Calculated (DAX)	Calculated - need logic	dim_claim_folder_litigation	Filing_Date? (candidate)	No	Claim_Folder_Id	fld.Claim_Folder_Id = lit.Claim_Folder_Claim_Id (lit.Current_Row_Indicator = 'Y')					No Litigation_Start_Date column. Ask Lam which date ROCK uses; still need ROCK DAX.	11/30/2026
-29	Include Void Claims?	Claim	Calculated in ROCK	Calculated (DAX)	Calculated - need logic						When 'No': exclude Claim_Status = 'Void' AND Claim_Feature_Status = 'Void'				Default = No. Blocked until #10 and #11 are found.	11/30/2026
-30	Primary Contributing Factor	Claim	PrimaryContributingFactor	Source column	Not found										Not in EDW tables searched - ask Lam.	11/30/2026
-31	Secondary Contributing Factor	Claim	SecondaryContributingFactor	Source column	Not found										Not in EDW tables searched - ask Lam.	11/30/2026
+EVALUATE
+TOPN(
+    10,
+    SUMMARIZECOLUMNS(
+        'Rock'[Claim Number],
+        'Rock'[Source System],
+        'Rock'[Risk State],
+        "Total Incurred", SUM( 'Rock'[Total Incurred] )
+    ),
+    [Total Incurred], DESC
+)
+
+
+SELECT DISTINCT fld.Claim_Folder_Number_Text AS claim_number,
+       ca.Predominant_Legacy_Risk_State_Code AS risk_state
+FROM edl.edw_dbo.dim_claim_feature_base feat
+JOIN edl.edw_dbo.dim_claim_folder_base fld
+  ON feat.Claim_Folder_Claim_Id = fld.Claim_Folder_Id AND fld.Current_Row_Indicator = 'Y'
+LEFT JOIN edl.edw_dbo.dim_commercial_agreement_base ca
+  ON feat.CAC_Agreement_Version_Id = ca.CAC_Agreement_Version_Id AND ca.Current_Row_Indicator = 'Y'
+WHERE feat.Current_Row_Indicator = 'Y'
+  AND fld.Claim_Folder_Number_Text IN ('CLAIM1','CLAIM2')
+ORDER BY 1;
+
+
+
+
+WITH feat AS (
+  SELECT feat.Claim_Feature_Claim_Id, fld.Claim_Folder_Number_Text AS claim_number
+  FROM edl.edw_dbo.dim_claim_feature_base feat
+  JOIN edl.edw_dbo.dim_claim_folder_base fld
+    ON feat.Claim_Folder_Claim_Id = fld.Claim_Folder_Id AND fld.Current_Row_Indicator = 'Y'
+  WHERE feat.Current_Row_Indicator = 'Y'
+    AND fld.Claim_Folder_Number_Text IN ('CLAIM1','CLAIM2')
+),
+paid AS (
+  SELECT Claim_Feature_Claim_Id,
+         SUM(Payment_Amount)   AS payment_amount,
+         SUM(Loss_Paid_Amount) AS loss_paid
+  FROM edl.edw_dbo.fact_claim_feature_payment_log
+  WHERE Claim_Feature_Claim_Id IN (SELECT Claim_Feature_Claim_Id FROM feat)
+  GROUP BY 1
+),
+res AS (
+  SELECT Claim_Feature_Claim_Id,
+         SUM(Reserve_Amount)           AS reserve_amount,
+         SUM(Case_Loss_Reserve_Amount) AS case_loss_reserve
+  FROM edl.edw_dbo.fact_claim_feature_reserve_log
+  WHERE Claim_Feature_Claim_Id IN (SELECT Claim_Feature_Claim_Id FROM feat)
+  GROUP BY 1
+)
+SELECT f.claim_number,
+       SUM(p.payment_amount)    AS payment_amount,
+       SUM(p.loss_paid)         AS loss_paid,
+       SUM(r.reserve_amount)    AS reserve_amount,
+       SUM(r.case_loss_reserve) AS case_loss_reserve,
+       SUM(COALESCE(p.payment_amount,0) + COALESCE(r.reserve_amount,0)) AS v1_payment_plus_reserve,
+       SUM(COALESCE(p.loss_paid,0) + COALESCE(r.case_loss_reserve,0))   AS v2_losspaid_plus_caseres
+FROM feat f
+LEFT JOIN paid p ON f.Claim_Feature_Claim_Id = p.Claim_Feature_Claim_Id
+LEFT JOIN res  r ON f.Claim_Feature_Claim_Id = r.Claim_Feature_Claim_Id
+GROUP BY 1
+ORDER BY 1;
