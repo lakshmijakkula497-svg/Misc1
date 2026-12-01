@@ -1,0 +1,4 @@
+1. Claim Status and Claim Feature Status: the lookup tables exist, but dim_claim_folder_base / dim_claim_feature_base have no status Id to join on. Where does ROCK get these?
+2. Claim Folder Open / Closed dates and Claim_Folder_Calculated_Status: which EDW tables or columns do these come from?
+3. Loss Type, Master Companion Flag, Primary/Secondary Contributing Factor, Claim Examiner Department / Is Active: I can't find these in edw_dbo. Do they come from another source?
+4. Litigation_Start_Date: is that Filing_Date, Service_Date or Received_By_Legal_Date?
