@@ -1,33 +1,26 @@
-Ad Hoc Fields = {
-    ("Year",    NAMEOF('dim_accounting_period'[Accounting_Period_Year_Number]), 0, "Calendar", 0),
-    ("Quarter", NAMEOF('dim_accounting_period'[Quarter]), 1, "Calendar", 0),
-    ("Month",   NAMEOF('dim_accounting_period'[Accounting_Period_Month_Code]), 2, "Calendar", 0),
+Loss Paid = SUM ( fact_claim_feature_payment_log[Loss_Paid_Amount] )
 
-    ("Claim Number",        NAMEOF('dim_claim_folder_base'[Claim_Folder_Number_Text]), 3, "Fields", 1),
-    ("Claim Feature Key",   NAMEOF('dim_claim_feature_base'[Claim_Feature_Claim_Id]), 4, "Fields", 1),
-    ("Accident Date",       NAMEOF('dim_claim_folder_base'[Date_Of_Loss]), 5, "Fields", 1),
-    ("Reported Date",       NAMEOF('dim_claim_folder_base'[Reported_Date]), 6, "Fields", 1),
-    ("Claim Type",          NAMEOF('dim_claim_type'[Claim_Type_Name]), 7, "Fields", 1),
-    ("Source System",       NAMEOF('dim_external_source'[External_Source_Name]), 8, "Fields", 1),
-    ("Accident State",      NAMEOF('dim_claim_folder_base'[Loss_Location_Legacy_State_Code]), 9, "Fields", 1),
-    ("Loss Description",    NAMEOF('dim_claim_folder_base'[Claim_Folder_Description_Text]), 10, "Fields", 1),
-    ("Cause Of Loss",       NAMEOF('dim_claim_cause_of_loss'[Claim_Cause_Of_Loss_Description_Text]), 11, "Fields", 1),
-    ("Exposure Code",       NAMEOF('dim_claim_exposure_type'[Claim_Exposure_Type_Name]), 12, "Fields", 1),
-    ("Coverage Code",       NAMEOF('dim_coverage_component_base'[Legacy_Coverage_Code]), 13, "Fields", 1),
-    ("Coverage Description",NAMEOF('dim_coverage_component_base'[Legacy_Coverage_Description_Text]), 14, "Fields", 1),
-    ("Class Code",          NAMEOF('dim_coverage_component_base'[Legacy_Class_Code]), 15, "Fields", 1),
-    ("Class Description",   NAMEOF('dim_coverage_component_base'[Legacy_Class_Description_Text]), 16, "Fields", 1),
-    ("Subline Description", NAMEOF('dim_coverage_component_base'[Legacy_Subline_Description_Text]), 17, "Fields", 1),
-    ("Policy Number",       NAMEOF('dim_commercial_agreement_base'[Policy_Number]), 18, "Fields", 1),
-    ("Policy Effective Date",  NAMEOF('dim_commercial_agreement_base'[Policy_Effective_Date]), 19, "Fields", 1),
-    ("Policy Expiration Date", NAMEOF('dim_commercial_agreement_base'[Policy_Expiration_Date]), 20, "Fields", 1),
-    ("Risk State",          NAMEOF('dim_commercial_agreement_base'[Predominant_Legacy_Risk_State_Code]), 21, "Fields", 1),
 
-    ("Loss Paid",        NAMEOF('Metrics'[Loss Paid]), 22, "Metrics", 2),
-    ("Expense Paid",     NAMEOF('Metrics'[Expense Paid]), 23, "Metrics", 2),
-    ("Loss Reserves",    NAMEOF('Metrics'[Loss Reserves]), 24, "Metrics", 2),
-    ("Expense Reserves", NAMEOF('Metrics'[Expense Reserves]), 25, "Metrics", 2),
-    ("Total Incurred",   NAMEOF('Metrics'[Total Incurred]), 26, "Metrics", 2),
-    ("Claim Count",      NAMEOF('Metrics'[Claim Count]), 27, "Metrics", 2),
-    ("Feature Count",    NAMEOF('Metrics'[Feature Count]), 28, "Metrics", 2)
-}
+Expense Paid =
+SUM ( fact_claim_feature_payment_log[General_ALAE_Paid_Amount] )
+  + SUM ( fact_claim_feature_payment_log[Supervisory_ALAE_Paid_Amount] )
+
+
+Loss Reserves = SUM ( fact_claim_feature_reserve_log[Case_Loss_Reserve_Amount] )
+
+Expense Reserves =
+SUM ( fact_claim_feature_reserve_log[Case_General_ALAE_Reserve_Amount] )
+  + SUM ( fact_claim_feature_reserve_log[Case_Supervisory_ALAE_Reserve_Amount] )
+
+
+
+
+Total Incurred = [Loss Paid] + [Expense Paid] + [Loss Reserves] + [Expense Reserves]
+
+
+
+Claim Count =
+CALCULATE ( DISTINCTCOUNT ( dim_claim_feature_base[Claim_Folder_Claim_Id] ),
+    fact_claim_feature_reserve_log )
+
+
