@@ -1,26 +1,13 @@
-Loss Paid = SUM ( fact_claim_feature_payment_log[Loss_Paid_Amount] )
-
-
-Expense Paid =
-SUM ( fact_claim_feature_payment_log[General_ALAE_Paid_Amount] )
-  + SUM ( fact_claim_feature_payment_log[Supervisory_ALAE_Paid_Amount] )
-
-
-Loss Reserves = SUM ( fact_claim_feature_reserve_log[Case_Loss_Reserve_Amount] )
-
-Expense Reserves =
-SUM ( fact_claim_feature_reserve_log[Case_General_ALAE_Reserve_Amount] )
-  + SUM ( fact_claim_feature_reserve_log[Case_Supervisory_ALAE_Reserve_Amount] )
-
-
-
-
-Total Incurred = [Loss Paid] + [Expense Paid] + [Loss Reserves] + [Expense Reserves]
-
-
-
-Claim Count =
-CALCULATE ( DISTINCTCOUNT ( dim_claim_feature_base[Claim_Folder_Claim_Id] ),
-    fact_claim_feature_reserve_log )
-
-
+SELECT
+  (SELECT SUM(COALESCE(Loss_Paid_Amount,0))
+        + SUM(COALESCE(General_ALAE_Paid_Amount,0))
+        + SUM(COALESCE(Supervisory_ALAE_Paid_Amount,0))
+   FROM sttst6_edl.shadow_edw_dbo.fact_claim_feature_payment_log
+   WHERE Accounting_Period_Id BETWEEN 202601 AND 202612)
++
+  (SELECT SUM(COALESCE(Case_Loss_Reserve_Amount,0))
+        + SUM(COALESCE(Case_General_ALAE_Reserve_Amount,0))
+        + SUM(COALESCE(Case_Supervisory_ALAE_Reserve_Amount,0))
+   FROM sttst6_edl.shadow_edw_dbo.fact_claim_feature_reserve_log
+   WHERE Accounting_Period_Id BETWEEN 202601 AND 202612)
+AS total_incurred_2026
