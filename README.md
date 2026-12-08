@@ -1,34 +1,5 @@
-Ad Hoc Fields = {
-    ("Year",                  NAMEOF('dim_accounting_period'[Accounting_Period_Year_Number]), 0, "Calendar", 0),
-    ("Quarter",               NAMEOF('dim_accounting_period'[Quarter]), 1, "Calendar", 0),
-    ("Month",                 NAMEOF('dim_accounting_period'[Accounting_Period_Month_Code]), 2, "Calendar", 0),
-    ("Claim Number",          NAMEOF('dim_claim_folder_base'[Claim_Folder_Number_Text]), 3, "Claims", 1),
-    ("Claim Feature Key",     NAMEOF('dim_claim_feature_base'[Claim_Feature_Claim_Id]), 4, "Claims", 1),
-    ("Accident Date",         NAMEOF('dim_claim_folder_base'[Date_Of_Loss]), 5, "Claims", 1),
-    ("Reported Date",         NAMEOF('dim_claim_folder_base'[Reported_Date]), 6, "Claims", 1),
-    ("Claim Type",            NAMEOF('dim_claim_type'[Claim_Type_Name]), 7, "Claims", 1),
-    ("Source System",         NAMEOF('dim_external_source'[External_Source_Name]), 8, "Claims", 1),
-    ("Accident State",        NAMEOF('dim_claim_folder_base'[Loss_Location_Legacy_State_Code]), 9, "Claims", 1),
-    ("Loss Description",      NAMEOF('dim_claim_folder_base'[Claim_Folder_Description_Text]), 10, "Claims", 1),
-    ("Cause Of Loss",         NAMEOF('dim_claim_cause_of_loss'[Claim_Cause_Of_Loss_Description_Text]), 11, "Claims", 1),
-    ("Exposure Code",         NAMEOF('dim_claim_exposure_type'[Claim_Exposure_Type_Name]), 12, "Claims", 1),
-    ("Policy Number",         NAMEOF('dim_commercial_agreement_base'[Policy_Number]), 13, "Policy", 2),
-    ("Policy Effective Date", NAMEOF('dim_commercial_agreement_base'[Policy_Effective_Date]), 14, "Policy", 2),
-    ("Policy Expiration Date",NAMEOF('dim_commercial_agreement_base'[Policy_Expiration_Date]), 15, "Policy", 2),
-    ("Coverage Code",         NAMEOF('dim_coverage_component_base'[Legacy_Coverage_Code]), 16, "Policy", 2),
-    ("Claim Examiner",        NAMEOF('dim_claim_examiner'[Claim_Examiner_Name]), 20, "HR", 3),
-    ("Examiner Supervisor",   NAMEOF('dim_claim_examiner'[Supervisor_Name]), 21, "HR", 3),
-    ("Handling Location",     NAMEOF('dim_claim_examiner'[Claim_Handling_Location_Name]), 22, "HR", 3),
-    ("Underwriter",           NAMEOF('dim_underwriter'[Underwriter_Name]), 30, "UW", 4),
-    ("UW Supervisor",         NAMEOF('dim_underwriter'[UW_Supervisor_Name]), 31, "UW", 4),
-    ("Underwriting Office",   NAMEOF('dim_underwriter'[Underwriting_Office_Name]), 32, "UW", 4),
-    ("Producer",              NAMEOF('dim_legacy_producer'[Producer_Name]), 33, "UW", 4),
-
-    ("Loss Paid",             NAMEOF('Metrics'[Loss Paid]), 50, "Metrics", 5),
-    ("Expense Paid",          NAMEOF('Metrics'[Expense Paid]), 51, "Metrics", 5),
-    ("Loss Reserves",         NAMEOF('Metrics'[Loss Reserves]), 52, "Metrics", 5),
-    ("Expense Reserves",      NAMEOF('Metrics'[Expense Reserves]), 53, "Metrics", 5),
-    ("Total Incurred",        NAMEOF('Metrics'[Total Incurred]), 54, "Metrics", 5),
-    ("Claim Count",           NAMEOF('Metrics'[Claim Count]), 55, "Metrics", 5),
-    ("Feature Count",         NAMEOF('Metrics'[Feature Count]), 56, "Metrics", 5)
-}
+SELECT table_name, column_name
+FROM sttst6_edl.information_schema.columns
+WHERE table_schema = 'shadow_edw_dbo'
+  AND lower(column_name) RLIKE lower(:keywords)
+ORDER BY table_name, column_name
