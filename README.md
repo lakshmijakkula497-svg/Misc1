@@ -1,4 +1,3 @@
-SELECT Claim_Examiner_Id, Claim_Examiner_Code, Claim_Examiner_Name, Current_Row_Indicator
-FROM sttst6_edl.shadow_edw_dbo.dim_claim_examiner
-WHERE trim(Claim_Examiner_Id)   IN ('T00695', '304795', '316748', '307297')
-   OR trim(Claim_Examiner_Code) IN ('T00695', '304795', '316748', '307297');
+SELECT DISTINCT trim(EMPLID) AS emplid, FIRST_NAME, LAST_NAME, M_DEPARTMENT
+FROM edl_raw.dw_hrprd_historical.ps_m_if_pers_vw_dly
+WHERE trim(EMPLID) IN ('304795', '316748', '307297', 'T00695');
