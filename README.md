@@ -33,6 +33,16 @@ END;
 
 
 
+SELECT COUNT(DISTINCT table_name) AS tables_to_scan
+FROM sttst6_edl.information_schema.columns
+WHERE table_schema = 'shadow_edw_dbo'
+  AND data_type = 'STRING'
+  AND table_name RLIKE '^dim_'
+  AND NOT table_name RLIKE 'base|history|log'
+  AND lower(column_name) RLIKE 'name|desc|text|code'
+
+
+
     SELECT table_name,
            concat(
              'SELECT concat_ws(', char(39), ',', char(39), ', ',
