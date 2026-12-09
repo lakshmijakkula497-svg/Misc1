@@ -1,32 +1,11 @@
-Ad Hoc Fields = {
-    ("Year", NAMEOF('dim_accounting_period'[Accounting_Period_Year_Number]), 0, "Calendar", 0),
-    ("Quarter", NAMEOF('dim_accounting_period'[Quarter]), 1, "Calendar", 0),
-    ("Month", NAMEOF('dim_accounting_period'[Accounting_Period_Month_Code]), 2, "Calendar", 0),
-
-    ("Claim Count", NAMEOF('Metrics'[Claim Count]), 3, "Metrics", 1),
-    ("Expense Paid", NAMEOF('Metrics'[Expense Paid]), 4, "Metrics", 1),
-    ("Expense Reserves", NAMEOF('Metrics'[Expense Reserves]), 5, "Metrics", 1),
-    ("Feature Count", NAMEOF('Metrics'[Feature Count]), 6, "Metrics", 1),
-    ("Loss Paid", NAMEOF('Metrics'[Loss Paid]), 7, "Metrics", 1),
-    ("Loss Reserves", NAMEOF('Metrics'[Loss Reserves]), 8, "Metrics", 1),
-    ("Total Incurred", NAMEOF('Metrics'[Total Incurred]), 9, "Metrics", 1),
-
-    ("Accident Date", NAMEOF('dim_claim_folder_base'[Date_Of_Loss]), 10, "Fields", 2),
-    ("Accident State", NAMEOF('dim_claim_folder_base'[Loss_Location_Legacy_State_Code]), 11, "Fields", 2),
-    ("Cause Of Loss", NAMEOF('dim_claim_cause_of_loss'[Claim_Cause_Of_Loss_Description_Text]), 12, "Fields", 2),
-    ("Claim Examiner", NAMEOF('dim_claim_examiner'[Claim_Examiner_Name]), 13, "Fields", 2),
-    ("Claim Feature Key", NAMEOF('dim_claim_feature_base'[Claim_Feature_Claim_Id]), 14, "Fields", 2),
-    ("Claim Number", NAMEOF('dim_claim_folder_base'[Claim_Folder_Number_Text]), 15, "Fields", 2),
-    ("Claim Type", NAMEOF('dim_claim_type'[Claim_Type_Name]), 16, "Fields", 2),
-    ("Coverage Code", NAMEOF('dim_coverage_component_base'[Legacy_Coverage_Code]), 17, "Fields", 2),
-    ("Examiner Supervisor", NAMEOF('dim_claim_examiner'[Supervisor_Name]), 18, "Fields", 2),
-    ("Exposure Code", NAMEOF('dim_claim_exposure_type'[Claim_Exposure_Type_Name]), 19, "Fields", 2),
-    ("Handling Location", NAMEOF('dim_claim_examiner'[Claim_Handling_Location_Name]), 20, "Fields", 2),
-    ("Loss Description", NAMEOF('dim_claim_folder_base'[Claim_Folder_Description_Text]), 21, "Fields", 2),
-    ("Policy Effective Date", NAMEOF('dim_commercial_agreement_base'[Policy_Effective_Date]), 22, "Fields", 2),
-    ("Policy Expiration Date", NAMEOF('dim_commercial_agreement_base'[Policy_Expiration_Date]), 23, "Fields", 2),
-    ("Policy Number", NAMEOF('dim_commercial_agreement_base'[Policy_Number]), 24, "Fields", 2),
-    ("Producer", NAMEOF('dim_legacy_producer'[Producer_Name]), 25, "Fields", 2),
-    ("Reported Date", NAMEOF('dim_claim_folder_base'[Reported_Date]), 26, "Fields", 2),
-    ("Source System", NAMEOF('dim_external_source'[External_Source_Name]), 27, "Fields", 2)
-}
+SELECT count(*) AS examiners,
+       count(a.EMPLID) AS code_eq_emplid,
+       count(b.EMPLID) AS code_eq_workday,
+       count(c.EMPLID) AS extref_eq_emplid,
+       count(d.EMPLID) AS extref_eq_workday
+FROM sttst6_edl.shadow_edw_dbo.dim_claim_examiner ce
+LEFT JOIN edl_raw.dw_hrprd_dbo.ps_m_if_pers_vw_dly a ON a.EMPLID          = trim(ce.Claim_Examiner_Code)
+LEFT JOIN edl_raw.dw_hrprd_dbo.ps_m_if_pers_vw_dly b ON lower(b.WORKDAY_USER_ID) = lower(trim(ce.Claim_Examiner_Code))
+LEFT JOIN edl_raw.dw_hrprd_dbo.ps_m_if_pers_vw_dly c ON c.EMPLID          = trim(ce.External_Reference_Text)
+LEFT JOIN edl_raw.dw_hrprd_dbo.ps_m_if_pers_vw_dly d ON lower(d.WORKDAY_USER_ID) = lower(trim(ce.External_Reference_Text))
+WHERE ce.Current_Row_Indicator = 'Y';
