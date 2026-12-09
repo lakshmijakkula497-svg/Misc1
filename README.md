@@ -1,7 +1,3 @@
-SELECT ManagerLevel, count(*) FROM (<query>) GROUP BY 1 ORDER BY 1;
-SELECT * FROM (<query>) WHERE ManagerName IN ('Tom Gayner', 'Simon Wilson') LIMIT 50;
-
-
 WITH hr AS (
   SELECT trim(EMPLID) AS emplid,
          concat_ws(' ', coalesce(nullif(trim(PREF_FIRST_NAME), ''), FIRST_NAME), LAST_NAME) AS name,
@@ -23,7 +19,7 @@ chain AS (
                       h8.supervisor_id, h9.supervisor_id, h10.supervisor_id, h11.supervisor_id),
                 x -> x IS NOT NULL AND x <> '') AS mgrs
   FROM ex
-  JOIN hr h0  ON h0.emplid  = ex.code
+  JOIN hr h0       ON h0.emplid  = ex.code
   LEFT JOIN hr h1  ON h1.emplid  = h0.supervisor_id
   LEFT JOIN hr h2  ON h2.emplid  = h1.supervisor_id
   LEFT JOIN hr h3  ON h3.emplid  = h2.supervisor_id
@@ -35,13 +31,17 @@ chain AS (
   LEFT JOIN hr h9  ON h9.emplid  = h8.supervisor_id
   LEFT JOIN hr h10 ON h10.emplid = h9.supervisor_id
   LEFT JOIN hr h11 ON h11.emplid = h10.supervisor_id
+),
+exploded AS (
+  SELECT c.code, c.emp_name, c.status, size(c.mgrs) AS n, p.pos, p.mgr_id
+  FROM chain c
+  LATERAL VIEW posexplode(c.mgrs) p AS pos, mgr_id
 )
 SELECT DISTINCT
-       c.code     AS Emplid,
-       c.emp_name AS Employee_name,
-       c.status   AS Employee_Status,
-       concat('manager', 15 - (size(c.mgrs) - 1 - p.pos), '_name') AS ManagerLevel,
+       e.code     AS Emplid,
+       e.emp_name AS Employee_name,
+       e.status   AS Employee_Status,
+       concat('manager', 15 - (e.n - 1 - e.pos), '_name') AS ManagerLevel,
        m.name     AS ManagerName
-FROM chain c
-LATERAL VIEW posexplode(c.mgrs) p AS pos, mgr_id
-JOIN hr m ON m.emplid = p.mgr_id
+FROM exploded e
+JOIN hr m ON m.emplid = e.mgr_id
