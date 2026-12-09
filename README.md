@@ -29,3 +29,16 @@ BEGIN
 
   SELECT explode(filter(split(hits, ';'), x -> x != '')) AS matches;
 END;
+
+
+
+
+    SELECT table_name,
+           concat(
+             'SELECT concat_ws(', char(39), ',', char(39), ', ',
+             concat_ws(', ', collect_list(
+               concat('max(CASE WHEN lower(`', column_name, '`) LIKE :p THEN ',
+                      char(39), column_name, char(39), ' END)')
+             )),
+             ') FROM sttst6_edl.shadow_edw_dbo.`', table_name, '`'
+           ) AS q
