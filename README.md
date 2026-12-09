@@ -14,10 +14,12 @@ ex AS (
 ),
 chain AS (
   SELECT ex.code, h0.name AS emp_name, h0.status,
-         filter(array(h0.supervisor_id, h1.supervisor_id, h2.supervisor_id, h3.supervisor_id,
-                      h4.supervisor_id, h5.supervisor_id, h6.supervisor_id, h7.supervisor_id,
-                      h8.supervisor_id, h9.supervisor_id, h10.supervisor_id, h11.supervisor_id),
-                x -> x IS NOT NULL AND x <> '') AS mgrs
+         array_distinct(
+           filter(array(h0.supervisor_id, h1.supervisor_id, h2.supervisor_id, h3.supervisor_id,
+                        h4.supervisor_id, h5.supervisor_id, h6.supervisor_id, h7.supervisor_id,
+                        h8.supervisor_id, h9.supervisor_id, h10.supervisor_id, h11.supervisor_id),
+                  x -> x IS NOT NULL AND x <> '' AND x <> ex.code)
+         ) AS mgrs
   FROM ex
   JOIN hr h0       ON h0.emplid  = ex.code
   LEFT JOIN hr h1  ON h1.emplid  = h0.supervisor_id
