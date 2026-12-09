@@ -31,17 +31,19 @@ GROUP BY 1 ORDER BY 2 DESC LIMIT 20;
 
 
 
-WITH fo AS (
-  SELECT DISTINCT Claim_Folder_Id
-  FROM sttst6_edl.shadow_edw_dbo.dim_claim_folder_base
-  WHERE Current_Row_Indicator = 'Y'
+WITH ex AS (
+  SELECT Claim_Folder_Claim_Id, MAX(Primary_Claim_Examiner_Id) AS pid
+  FROM sttst6_edl.shadow_edw_dbo.dim_claim_folder_primary_examiner_history
+  WHERE Current_Row_Indicator = 'Y' AND Effective_To_Date >= '9999-01-01'
+  GROUP BY Claim_Folder_Claim_Id
 )
 SELECT
-  count(*) AS folders,
-  count_if(EXISTS (SELECT 1 FROM sttst6_edl.shadow_edw_dbo.dim_claim_folder_primary_examiner_history h
-                   WHERE h.Claim_Folder_Claim_Id = fo.Claim_Folder_Id))                       AS any_history,
-  count_if(EXISTS (SELECT 1 FROM sttst6_edl.shadow_edw_dbo.dim_claim_folder_primary_examiner_history h
-                   WHERE h.Claim_Folder_Claim_Id = fo.Claim_Folder_Id
-                     AND h.Current_Row_Indicator = 'Y'
-                     AND h.Effective_To_Date >= '9999-01-01'))                                  AS current_filter
-FROM fo;
+  count(*)                                                          AS folders_with_examiner,
+  count_if(cur.Claim_Examiner_Id IS NOT NULL)                       AS match_current_examiner,
+  count_if(cur.Claim_Examiner_Id IS NULL AND anyv.Claim_Examiner_Id IS NOT NULL) AS match_only_old_version,
+  count_if(anyv.Claim_Examiner_Id IS NULL)                          AS no_match_at_all
+FROM ex
+LEFT JOIN (SELECT DISTINCT Claim_Examiner_Id FROM sttst6_edl.shadow_edw_dbo.dim_claim_examiner
+           WHERE Current_Row_Indicator = 'Y') cur ON cur.Claim_Examiner_Id = ex.pid
+LEFT JOIN (SELECT DISTINCT Claim_Examiner_Id FROM sttst6_edl.shadow_edw_dbo.dim_claim_examiner) anyv
+       ON anyv.Claim_Examiner_Id = ex.pid;
