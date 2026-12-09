@@ -1,9 +1,32 @@
-SELECT table_name, column_name
-FROM sttst6_edl.information_schema.columns
-WHERE table_schema = 'shadow_edw_dbo'
-  AND lower(column_name) IN ('claim_folder_status_name','claim_feature_status_name',
-       'legacy_type_of_loss_code','legacy_coverage_description_text',
-       'legacy_class_description_text','legacy_subline_description_text',
-       'legacy_annual_statement_line_description_text','division_name',
-       'legacy_catastrophe_code','oracle_product_code')
-ORDER BY 2, 1;
+Ad Hoc Fields = {
+    ("Year", NAMEOF('dim_accounting_period'[Accounting_Period_Year_Number]), 0, "Calendar", 0),
+    ("Quarter", NAMEOF('dim_accounting_period'[Quarter]), 1, "Calendar", 0),
+    ("Month", NAMEOF('dim_accounting_period'[Accounting_Period_Month_Code]), 2, "Calendar", 0),
+
+    ("Claim Count", NAMEOF('Metrics'[Claim Count]), 3, "Metrics", 1),
+    ("Expense Paid", NAMEOF('Metrics'[Expense Paid]), 4, "Metrics", 1),
+    ("Expense Reserves", NAMEOF('Metrics'[Expense Reserves]), 5, "Metrics", 1),
+    ("Feature Count", NAMEOF('Metrics'[Feature Count]), 6, "Metrics", 1),
+    ("Loss Paid", NAMEOF('Metrics'[Loss Paid]), 7, "Metrics", 1),
+    ("Loss Reserves", NAMEOF('Metrics'[Loss Reserves]), 8, "Metrics", 1),
+    ("Total Incurred", NAMEOF('Metrics'[Total Incurred]), 9, "Metrics", 1),
+
+    ("Accident Date", NAMEOF('dim_claim_folder_base'[Date_Of_Loss]), 10, "Fields", 2),
+    ("Accident State", NAMEOF('dim_claim_folder_base'[Loss_Location_Legacy_State_Code]), 11, "Fields", 2),
+    ("Cause Of Loss", NAMEOF('dim_claim_cause_of_loss'[Claim_Cause_Of_Loss_Description_Text]), 12, "Fields", 2),
+    ("Claim Examiner", NAMEOF('dim_claim_examiner'[Claim_Examiner_Name]), 13, "Fields", 2),
+    ("Claim Feature Key", NAMEOF('dim_claim_feature_base'[Claim_Feature_Claim_Id]), 14, "Fields", 2),
+    ("Claim Number", NAMEOF('dim_claim_folder_base'[Claim_Folder_Number_Text]), 15, "Fields", 2),
+    ("Claim Type", NAMEOF('dim_claim_type'[Claim_Type_Name]), 16, "Fields", 2),
+    ("Coverage Code", NAMEOF('dim_coverage_component_base'[Legacy_Coverage_Code]), 17, "Fields", 2),
+    ("Examiner Supervisor", NAMEOF('dim_claim_examiner'[Supervisor_Name]), 18, "Fields", 2),
+    ("Exposure Code", NAMEOF('dim_claim_exposure_type'[Claim_Exposure_Type_Name]), 19, "Fields", 2),
+    ("Handling Location", NAMEOF('dim_claim_examiner'[Claim_Handling_Location_Name]), 20, "Fields", 2),
+    ("Loss Description", NAMEOF('dim_claim_folder_base'[Claim_Folder_Description_Text]), 21, "Fields", 2),
+    ("Policy Effective Date", NAMEOF('dim_commercial_agreement_base'[Policy_Effective_Date]), 22, "Fields", 2),
+    ("Policy Expiration Date", NAMEOF('dim_commercial_agreement_base'[Policy_Expiration_Date]), 23, "Fields", 2),
+    ("Policy Number", NAMEOF('dim_commercial_agreement_base'[Policy_Number]), 24, "Fields", 2),
+    ("Producer", NAMEOF('dim_legacy_producer'[Producer_Name]), 25, "Fields", 2),
+    ("Reported Date", NAMEOF('dim_claim_folder_base'[Reported_Date]), 26, "Fields", 2),
+    ("Source System", NAMEOF('dim_external_source'[External_Source_Name]), 27, "Fields", 2)
+}
