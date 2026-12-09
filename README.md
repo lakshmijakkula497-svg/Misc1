@@ -1,8 +1,31 @@
-SELECT COUNT(DISTINCT table_name) AS tables, COUNT(*) AS columns
-FROM sttst6_edl.information_schema.columns
-WHERE table_schema = 'shadow_edw_dbo'
-  AND data_type = 'STRING'
-  AND table_name LIKE 'dim%'
-  AND table_name NOT LIKE '%base%'
-  AND table_name NOT LIKE '%history%'
-  AND table_name NOT LIKE '%log%'
+BEGIN
+  DECLARE kw      STRING DEFAULT 'A&H Claims';          -- value from the ROCK dropdown
+  DECLARE tbl_rx  STRING DEFAULT '^dim_';               -- which tables to search
+  DECLARE excl_rx STRING DEFAULT 'base|history|log';    -- tables to skip ('' = skip none)
+  DECLARE col_rx  STRING DEFAULT 'name|desc|text|code'; -- which columns to check
+  DECLARE found   STRING;
+  DECLARE hits    STRING DEFAULT '';
+
+  FOR t AS
+    SELECT table_name,
+           concat('SELECT concat_ws(\',\', ',
+                  concat_ws(', ', collect_list(
+                    concat('max(CASE WHEN lower(`', column_name, '`) LIKE :p THEN \'',
+                           column_name, '\' END)'))),
+                  ') FROM sttst6_edl.shadow_edw_dbo.`', table_name, '`') AS q
+    FROM sttst6_edl.information_schema.columns
+    WHERE table_schema = 'shadow_edw_dbo'
+      AND data_type = 'STRING'
+      AND table_name RLIKE tbl_rx
+      AND (excl_rx = '' OR NOT table_name RLIKE excl_rx)
+      AND lower(column_name) RLIKE col_rx
+    GROUP BY table_name
+  DO
+    EXECUTE IMMEDIATE t.q INTO found USING lower('%' || kw || '%') AS p;
+    IF found IS NOT NULL AND found != '' THEN
+      SET hits = hits || t.table_name || ': ' || found || ';';
+    END IF;
+  END FOR;
+
+  SELECT explode(filter(split(hits, ';'), x -> x != '')) AS matches;
+END;
