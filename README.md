@@ -1,3 +1,4 @@
-SELECT COUNT(*)
-FROM sttst6_edl.shadow_edw_dbo.dim_claim_feature_base
-WHERE Current_Row_Indicator = 'Y'
+Feature Count = COUNTROWS ( dim_claim_feature_base )
+
+
+Claim Count = DISTINCTCOUNT ( dim_claim_feature_base[Claim_Folder_Claim_Id] )
