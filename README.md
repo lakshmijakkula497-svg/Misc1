@@ -1,3 +1,11 @@
+Project name :
+Description of Project : 
+Data source : Data bricks 
+unity catolog name :
+Data base :
+Schema name :
+
+
 Act as an experienced Scrum Master, Agile Delivery Lead, Product Owner, and Power BI Solution Architect.
 
 I need you to create a comprehensive and professionally written set of Jira tickets (Epics, Features, Stories, and Tasks where appropriate) for a Power BI dashboard modernization project.
