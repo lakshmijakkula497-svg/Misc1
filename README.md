@@ -1,7 +1,5 @@
-SELECT s.External_Source_Name, COUNT(*) AS features
-FROM sttst6_edl.shadow_edw_dbo.dim_claim_feature_base f
-JOIN sttst6_edl.shadow_edw_dbo.dim_external_source s
-  ON s.External_Source_Code_Id = f.External_Source_Code_Id
-WHERE f.Current_Row_Indicator = 'Y'
+SELECT Source_System, COUNT(DISTINCT Claim_Number) AS claims, COUNT(*) AS rows
+FROM sandbox_rock_prod.rock.rock
+WHERE Claim_Status_Conformed = 'VOID'
+  AND Source_System IN ('ICON','PRIMIS','PROFIT')
 GROUP BY 1
-ORDER BY features DESC
