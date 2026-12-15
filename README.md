@@ -6,5 +6,6 @@ SELECT Claim_Number, Claim_Feature_Key,
        Total_Incurred - Net_Total_Incurred AS recovery_diff
 FROM sandbox_rock_prod.rock.rock
 WHERE Source_System IN ('ICON','PRIMIS')
-  AND Total_Incurred <> 0
+  AND (Supervisory_Expense_Reserve <> 0 OR Open_Recovery_Reserve <> 0
+       OR Total_Incurred <> Net_Total_Incurred)
 LIMIT 20
