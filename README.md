@@ -1,53 +1,34 @@
-Project name :
-Description of Project : 
-Data source : Data bricks 
-unity catolog name :
-Data base :
-Schema name :
-
-
-Act as an experienced Scrum Master, Agile Delivery Lead, Product Owner, and Power BI Solution Architect.
-
-I need you to create a comprehensive and professionally written set of Jira tickets (Epics, Features, Stories, and Tasks where appropriate) for a Power BI dashboard modernization project.
-
-Project Context:
-- I was assigned to refactor and redesign an existing Power BI dashboard.
-- The new dashboard will be built using a new database/data source architecture.
-- I am responsible for the entire end-to-end delivery lifecycle.
-- My responsibilities include requirements analysis, data source onboarding, data modeling, Power BI development, report/dashboard redesign, testing, deployment, workspace configuration, security setup, stakeholder validation, and production release.
-- I am also responsible for obtaining required access to data sources, environments, and Power BI workspaces.
-- The solution must be deployed to the appropriate Power BI workspace and validated with business users.
-- The objective is to deliver a fully functional, tested, and production-ready dashboard.
-
-Please create:
-1. A high-level Epic structure.
-2. Detailed Jira Stories and Tasks under each Epic.
-3. Story descriptions written in a professional Agile format.
-4. Acceptance Criteria for every Story using Given/When/Then format where applicable.
-5. Story points or effort estimates.
-6. Dependencies and sequencing recommendations.
-7. Tasks covering the complete project lifecycle, including:
-   - Requirements gathering and analysis
-   - Access requests and environment setup
-   - Data source validation and connectivity
-   - Data modeling and transformation
-   - DAX measures and KPI implementation
-   - Power BI dashboard and report development
-   - Performance optimization
-   - User Acceptance Testing (UAT)
-   - Defect remediation
-   - Workspace deployment
-   - Security and Row-Level Security (RLS) validation
-   - Documentation and knowledge transfer
-   - Production deployment and post-release support
-
-Format the output as a Jira-ready backlog table with the following columns:
-- Epic
-- Story ID
-- Story Name
-- Description
-- Acceptance Criteria
-- Story Points
-- Dependencies
-
-Assume this is an enterprise-grade Power BI project following Agile/Scrum best practices and generate a complete backlog that can be directly imported or entered into Jira.
+    Result = Value.NativeQuery(edl_Database,
+        "SELECT
+            fe.Claim_Feature_Claim_Id,
+            fe.Claim_Folder_Claim_Id,
+            fe.Claim_Exposure_Type_Id,
+            fe.COVC_Agreement_Version_Id,
+            fe.External_Source_Code_Id,
+            CASE WHEN fst.Feature_Void = 'Y' OR cst.Claim_Void = 'Y' THEN 'Y' ELSE 'N' END AS Void_Flag
+        FROM sttst6_edl.shadow_edw_dbo.dim_claim_feature_base fe
+        LEFT JOIN
+            (SELECT h.Claim_Feature_Claim_Id,
+                    MAX(CASE WHEN ss.Claim_Feature_Substatus_Code = 'V' THEN 'Y' ELSE 'N' END) AS Feature_Void
+             FROM sttst6_edl.shadow_edw_dbo.dim_claim_feature_status_history h
+             JOIN sttst6_edl.shadow_edw_dbo.dim_claim_feature_substatus ss
+               ON ss.Claim_Feature_Substatus_Id = h.Claim_Feature_Substatus_Id
+              AND ss.Current_Row_Indicator = 'Y'
+             WHERE h.Current_Row_Indicator = 'Y'
+             GROUP BY h.Claim_Feature_Claim_Id) fst
+            ON fst.Claim_Feature_Claim_Id = fe.Claim_Feature_Claim_Id
+        LEFT JOIN
+            (SELECT h.Claim_Folder_Claim_Id,
+                    MAX(CASE WHEN ss.Claim_Folder_Substatus_Code = 'V' THEN 'Y' ELSE 'N' END) AS Claim_Void
+             FROM sttst6_edl.shadow_edw_dbo.dim_claim_folder_status_history h
+             JOIN sttst6_edl.shadow_edw_dbo.dim_claim_folder_substatus ss
+               ON ss.Claim_Folder_Substatus_Id = h.Claim_Folder_Substatus_Id
+              AND ss.Current_Row_Indicator = 'Y'
+             WHERE h.Current_Row_Indicator = 'Y'
+             GROUP BY h.Claim_Folder_Claim_Id) cst
+            ON cst.Claim_Folder_Claim_Id = fe.Claim_Folder_Claim_Id
+        WHERE fe.Current_Row_Indicator = 'Y'
+        QUALIFY ROW_NUMBER() OVER (PARTITION BY lower(fe.Claim_Feature_Claim_Id) ORDER BY fe.Valid_From_Date DESC) = 1",
+        null, [EnableFolding=true])
+in
+    Result
