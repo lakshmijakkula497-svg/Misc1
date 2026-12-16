@@ -1,9 +1,6 @@
-SELECT *
+SELECT Source_System,
+       COUNT(*) AS rows,
+       SUM(CASE WHEN Producer_Name IS NOT NULL THEN 1 ELSE 0 END) AS rows_with_producer
 FROM sandbox_rock_prod.rock.rock
-WHERE Claim_Number LIKE '%20015W7984%'
-   OR Claim_Number LIKE '%20871X6346%'
-   OR Claim_Number LIKE '%20015S9740%'
-   OR Claim_Number LIKE '%20028Q9988%'
-   OR Claim_Number LIKE '%20015Q5558%'
-   OR Claim_Number LIKE '%AG0212510%'
-   OR Claim_Number LIKE '%20015N0959%'
+GROUP BY 1
+ORDER BY 1
