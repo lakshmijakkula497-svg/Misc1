@@ -1,5 +1,3 @@
-Yes, both go in the Metrics table and the field picker. Gross Incurred (To-Date) = Open Reserve + Paid To-Date.
+Yes, they're intentionally the same. Both mean one row per claim feature. Our dim_claim_feature_base is deduplicated to one row per Claim_Feature_Claim_Id (QUALIFY ROW_NUMBER), so COUNTROWS equals a distinct count of features. Validated: ICON shows 571,035 in both ROCK and Claims Insights.
 
-Net Incurred is undecided. It will be settled in a metrics review with the product owner in early January. If we have to pick one for now, follow ROCK (Total Incurred − Open Recovery Reserve) to match ROCK, but don't build it yet.
-
-Loss Paid and Expense Paid: yes, ROCK's export has them as separate columns, so we'd want them as separate picker metrics. Use to-date versions (Loss Paid To-Date, Expense Paid To-Date, with the -1 filter), not period sums. Propose the DAX but don't apply it until I review.
+I believe Claim_Feature_Key is unique per row in ROCK, but I haven't verified it. Give me a read-only SQL query against sandbox_rock_prod.rock.rock that compares COUNT(*) with COUNT(DISTINCT Claim_Feature_Key), overall and by Source_System, and I'll run it myself.
