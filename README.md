@@ -1,7 +1,10 @@
-• Goal: rebuild the ROCK dashboard as Claims Insights Ad Hoc, a Power BI report on the Databricks claims presentation layer (sttst6), where users choose their own columns and filters.
-• Built so far: a star-schema model with a field picker (Claim Number and Claim Feature Key as the default first columns), claim, HR hierarchy and policy filters, void handling that matches ROCK (excluded by default), to-date financial measures, a "User Selected Filters" bar, and a Clear all slicers reset through a bookmark.
-• Validated against ROCK: ICON matches exactly (571K features). HR hierarchy and examiner filters match, with any gaps traced to Paragon, Smartsheet or status differences. Producer matches exactly on PRIMIS (26/26). The ICON/ERMS producer difference is a definition question for Chase.
-• POC demo: shown to Nancy (product owner) and shared with her as a link. Feedback: keep the vertical filter panel, use Markel colours, and default to Claim Number and Claim Feature Key.
-• Next on the data side: Chase's team will build slim per-table views in sttst6 (only the needed columns, with the current-row, dedupe and void rules built in), so Power BI imports lighter data. The mapping doc with the column list is still pending from Chase.
-• Open questions: whether the facts are limited to 2020+ or the full history, the claims-made vs occurrence date logic, the Net Incurred definition, the source of ROCK's producer, and the slow Manager slicer (a hierarchy bridge view would fix it).
-• After the holidays (from Jan 4): a joint metrics review with Sandhya on a sample of claims, then setting a UAT date. Documentation is going to Confluence.
+Context: ROCK is the existing Power BI report we're replacing (reference only). Claims Insights is the new report built on the Databricks presentation layer (sttst6_edl.shadow_edw_dbo).
+
+Rules:
+
+• Never modify anything in the ROCK folder; it's read-only reference.
+• Only edit files in Claims Insights, and show me the diff before any change.
+• Don't run commands against Databricks or anything outside these folders.
+• Ignore .pbi/cache.abf files (data cache) and don't commit them to Git.
+
+First task: read both projects and give me a summary: the tables, columns, measures, and relationships in each, and which ROCK export columns don't have an equivalent in Claims Insights yet.
