@@ -1,1 +1,5 @@
-I'm not certain, so please check the hierarchy_pivot query in the Claims Insights TMDL and tell me. What I do know: the join works in practice. Manager filters matched ROCK exactly (for example, one ICON manager's team returned 4,629 claims / 6,113 rows in both reports, and every examiner matched). So either Emplid is already trimmed in the SELECT, or the values happen to match. If it's only trimmed in the WHERE, propose adding TRIM(Emplid) in the SELECT, but don't apply it until I review.
+Confirmed: Underwriter Name and the UW Division/Segment/Group/Unit fields are out of scope for now. The data team said to ignore underwriter until later.
+
+Legal Entity: not in the picker for now. In presentation it only exists on the fact tables, so it gives empty or misleading results for most claims. It stays parked until a claim-level legal entity is available.
+
+Coverage Description Text: yes, add it to the picker under Claim Fields, next to Coverage Code. It comes from dim_coverage_component_base[Legacy_Coverage_Description_Text], which is already related to the feature table and already used by the Coverage Description slicer. Propose the Ad Hoc Fields change but don't apply it until I review.
