@@ -1,5 +1,9 @@
-Confirmed: Underwriter Name and the UW Division/Segment/Group/Unit fields are out of scope for now. The data team said to ignore underwriter until later.
+Yes, please review them, read-only, and report back without changing anything. Specific things to check:
 
-Legal Entity: not in the picker for now. In presentation it only exists on the fact tables, so it gives empty or misleading results for most claims. It stays parked until a claim-level legal entity is available.
-
-Coverage Description Text: yes, add it to the picker under Claim Fields, next to Coverage Code. It comes from dim_coverage_component_base[Legacy_Coverage_Description_Text], which is already related to the feature table and already used by the Coverage Description slicer. Propose the Ad Hoc Fields change but don't apply it until I review.
+1. Default State bookmark: captures only Claim Number + Claim Feature Key in the picker, Include Void = No, and every other slicer cleared (no leftover selections such as a 2020 year). Data on, Display off, current page.
+2. Other bookmarks (the filter panel tabs): Data should be OFF so switching tabs doesn't reset slicers.
+3. Feature Count > 0 visual filters: should be on every slicer whose field relates to the feature table, and NOT on Accounting Year/Quarter/Month, Legal Entity, Include Void Claims?, or the Fields picker. List any that are missing or wrong.
+4. Selected Filters measure: covers every slicer on the page, and all referenced columns exist.
+5. Interactions: the output table should not cross-filter the Selected Filters box, and every slicer should filter it.
+6. Ad Hoc Fields: Claim Number = 0 and Claim Feature Key = 1, with no duplicate order numbers.
+7. Flag anything that looks like it would slow the report down, especially the Manager Name slicer.
