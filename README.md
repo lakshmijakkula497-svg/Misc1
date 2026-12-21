@@ -1,1 +1,5 @@
-They'll eventually come from the planned EDL views, but those views will be built on the presentation tables, so the source tables are the same. Per our documentation: claim folder Open/Closed/Reopened dates come from dim_claim_folder_base, and claim feature Open/Reopened dates come from dim_claim_feature_base. Reclosed isn't confirmed; it may need the folder/feature status history tables. Don't add them to the model yet. Just list the exact column names in those tables that match each ROCK date field, and flag any you can't find.
+Claim_Recovery_Type_Id = -1 marks normal (non-recovery) transactions. It's being added as a filter in the DAX to-date measures (Paid To-Date, Case Loss/ALAE Reserve), not in the fact SQL, so the fact tables keep all rows. It could move into the EDL views later.
+
+Yes, recovery amounts (salvage, subrogation) come from the non -1 rows. Another team's logic calculates salvage deposits from payment log rows with recovery types (SUBRO, CLAIMCOST/EXPENSE_MKL). Deductibles are unconfirmed.
+
+Net Incurred is an open decision: ROCK uses Total Incurred − Open Recovery Reserve, while the other logic uses Gross − salvage received. Don't build Net Incurred yet. Just list which recovery type IDs and amount columns exist in the fact tables, so we can decide.
